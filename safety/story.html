@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>강사가 먼저 읽는 이야기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--dk:#184c51;--pale:#eef6f4;--mu:#5d7072}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#263537;font:500 18px/1.55 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:32px 20px}
+h1{font-size:28px;line-height:1.3;font-weight:900;color:var(--dk);margin:0 0 8px}
+p{margin:0}.mu{color:var(--mu)}
+form{display:flex;gap:10px;margin:24px 0;flex-wrap:wrap}
+label{width:100%;font-weight:700}
+input{flex:1;min-width:0;font:inherit;font-size:22px;padding:12px 16px;border:2px solid #9fbfbc;border-radius:12px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;background:var(--dk);color:#fff;padding:12px 24px;min-height:52px;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid #d9481f;outline-offset:2px}
+article{background:var(--pale);border-radius:16px;padding:18px 20px;margin-top:12px}
+article p:last-child{font-size:20px;margin-top:4px;overflow-wrap:anywhere}
+h2{font-size:22px;color:var(--dk);margin:32px 0 0}
+</style>
+</head>
+<body>
+<main><h1>강사가 먼저 읽는 이야기</h1><p class="mu">앞 화면에 띄우지 말고 휴대폰으로 읽습니다. 소개할 이야기를 한두 개만 고릅니다.</p>
+<form id="f"><label for="n">강사 번호</label><input id="n" inputmode="numeric" autocomplete="off" required><button>읽기</button></form><p id="m" role="status"></p><div id="l"></div></main>
+<script src="common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; return e };
+$('f').onsubmit = async e => {
+  e.preventDefault(); $('m').textContent = '불러오는 중입니다'; $('l').replaceChildren();
+  try {
+    const r = await API('safety_survey_stories', {p_code: $('n').value.trim()});
+    if (!r.ok) { $('m').textContent = r.locked ? '번호를 여러 번 틀려 잠겼습니다. 10분 뒤에 다시 해 주세요.' : '번호가 맞지 않습니다.'; return }
+    $('m').textContent = r.stories.length ? `이야기 ${r.stories.length}개` : '아직 적어 준 이야기가 없습니다.';
+    let s = null;
+    for (const x of r.stories) { if (x.s !== s) { s = x.s; $('l').append(el('h2', '', s ? s + '차' : '연습')) } const a = el('article', '', ''); a.append(el('p', 'mu', [Q.program.opt[x.program], Q.hurt.opt[x.hurt] === '있다' ? '다침' : '다칠 뻔함', Q.whr.opt[x.whr], Q.how.opt[x.how]].join(', ')), el('p', '', x.story)); $('l').append(a) }
+  } catch { $('m').textContent = '불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' }
+};
+}
+</script>
+</body>
+</html>

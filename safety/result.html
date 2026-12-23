@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>우리 강사들은 이렇게 겪었다</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--dk:#184c51;--mint:#d3eae4;--pale:#eef6f4;--or:#e85d3a;--gr:#9fbfbc;--tx:#263537;--mu:#5d7072;--u:min(1vw,1.7778vh)}
+*{box-sizing:border-box;min-width:0}
+html{font-size:max(9px,var(--u))}
+body{margin:0;min-height:100vh;background:#fff;color:var(--tx);font:500 2rem/1.35 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;display:flex;flex-direction:column}
+button{font:inherit;border:0;cursor:pointer;color:var(--dk);background:none}
+button:focus-visible{outline:.3rem solid var(--or);outline-offset:.2rem}
+header{background:var(--dk);color:#fff;padding:1.4rem 5rem;display:flex;align-items:center;justify-content:space-between;gap:3rem;flex-wrap:wrap}
+header p{margin:0;font-weight:700}
+.pick{display:flex;gap:.6rem;flex-wrap:wrap}
+.pick button{color:#fff;font-size:1.8rem;font-weight:700;padding:.7rem 1.8rem;border-radius:3rem}
+.pick button[aria-pressed=true]{background:#fff;color:var(--dk)}
+main{flex:1;padding:2.4rem 5rem .6rem;display:flex;flex-direction:column}
+h1{margin:0;font-size:4.2rem;line-height:1.2;font-weight:900;color:var(--dk)}
+.lead{margin:.8rem 0 0;font-size:2.4rem}
+.lead b{color:var(--or);font-weight:900}
+#c{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.7rem;padding:1.4rem 0}
+.row{display:grid;grid-template-columns:24rem minmax(0,1fr);align-items:center;gap:2rem}
+.row>span{font-weight:700;font-size:2.4rem;text-align:right}
+.b{display:flex;align-items:center;gap:1.2rem;white-space:nowrap}
+.b i{display:block;height:3.6rem;background:var(--dk);border-radius:0 .8rem .8rem 0;transition:width .5s;flex:none}
+.b b{font-size:2.4rem;font-weight:900}
+.top .b:first-child i{background:var(--or)}.top .b:first-child b{color:#c7421f}
+.b.ref{margin-top:.3rem;color:var(--mu);font-size:1.9rem;line-height:1.15}
+.b.ref i{height:1.3rem;background:var(--gr);border-radius:0 .5rem .5rem 0}
+#c.many{gap:1.1rem}#c.many .b i{height:3rem}#c.many .b.ref i{height:1.1rem}#c.many .b b{line-height:1.15}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3rem}
+.three div{background:var(--pale);border-radius:2rem;padding:2.6rem 2rem;text-align:center}
+.three strong{display:block;font-size:9rem;line-height:1.1;font-weight:900;color:var(--dk)}
+.three strong small{font-size:3.4rem}
+.three div:first-child{background:var(--or)}.three div:first-child *{color:#fff}
+.three span{font-size:2.6rem;font-weight:700}
+.three em{display:block;font-style:normal;color:var(--mu);font-size:2rem;margin-top:.4rem}
+.who{text-align:center;color:var(--mu);font-size:1.8rem;margin:0;text-wrap:balance}
+.none{text-align:center;font-size:3rem;font-weight:700;color:var(--mu)}
+footer{padding:.6rem 5rem 1.8rem;display:flex;align-items:center;gap:2rem;font-size:1.5rem;color:var(--mu)}
+footer p{margin:0;flex:1}
+.nav{display:flex;align-items:center;gap:1rem}
+.nav button{background:var(--dk);color:#fff;font-weight:700;font-size:2.2rem;border-radius:1.2rem;padding:1rem 2.6rem}
+.nav button:disabled{background:#dfe8e7;color:#8fa3a3;cursor:default}
+.cmp{display:flex;gap:.6rem;align-items:center}
+.cmp button{font-size:1.7rem;font-weight:700;padding:.6rem 1.5rem;border-radius:3rem;background:var(--pale)}
+.cmp button[aria-pressed=true]{background:var(--gr)}
+@media(max-width:760px) and (orientation:portrait){html{font-size:8px}header,main,footer{padding-left:2rem;padding-right:2rem}.row{grid-template-columns:1fr;gap:.4rem}.row>span{text-align:left}.three{gap:1rem}.three strong{font-size:5rem}.three span,.three em{font-size:1.8rem}.three div{padding:2rem .6rem}footer{flex-wrap:wrap}h1{font-size:3.4rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><p>우리 강사들은 이렇게 겪었다</p><div class="pick" id="pick" role="group" aria-label="차수 고르기"></div></header>
+<main><h1 id="h"></h1><p class="lead" id="lead"></p><div id="c"><p class="none">결과를 불러오는 중입니다</p></div></main>
+<footer><p id="foot"></p><div class="cmp" id="cmp" role="group" aria-label="견줄 숫자 고르기"></div><div class="nav"><button id="prev">이전</button><span id="pg"></span><button id="next">다음</button></div></footer>
+<script src="common.js"></script>
+<script>
+{
+// 전국 숫자: 학교안전공제중앙회(2026), 2025년 학교안전사고 및 보상통계, 초등학교
+const NAT = {whr: {gym: 52.1, room: 21.6, hall: 18.9}, how: {bump: 42.3, fall: 24.5, twist: 20.7, cut: 5.2, pinch: 3.3}};
+const S = [['hurt', '다친 적이 있었나'], ['whn', '언제 다쳤나'], ['whr', '어디서 다쳤나'], ['how', '어떻게 다쳤나'], ['hard', '무엇이 가장 어려웠나']];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
+let D = null, view = null, cmp = null, i = 0, bad = false, last = '';
+
+const nos = () => D.sessions.filter(n => n <= D.now);
+const group = v => v === 'all' ? nos() : [v];
+const name = v => v === 'all' ? (D.now === 9 ? '네 번 모두' : `${nos()[0]}~${D.now}차 모두`) : v ? v + '차' : '연습';
+function sum(v, k) { const g = group(v), o = {}; for (const [s, q, x, n] of D.counts) if (q === k && g.includes(s)) o[x] = (o[x] || 0) + n; return o }
+const tot = o => Object.values(o).reduce((x, y) => x + y, 0);
+const pct = (n, t) => t ? n / t * 100 : 0;
+// 처음 열 때 무엇을 보여 줄지: 6차=전국, 7차=6차, 8차=6~8차 모두, 9차=네 번 모두
+const first = () => { view = D.now >= 8 ? 'all' : D.now; cmp = null };
+const before = () => typeof view === 'number' && nos().includes(view - 1) && tot(sum(view - 1, 'hurt')) ? view - 1 : null;
+function ref(k) {
+  const p = before(), c = cmp || (view === 7 && p ? 'prev' : 'nat');
+  if (c === 'prev' && p) { const o = sum(p, k), t = tot(o); return {kind: 'prev', label: name(p), of: x => pct(o[x] || 0, t)} }
+  if (c === 'nat' && NAT[k]) return {kind: 'nat', label: '전국', of: x => NAT[k][x]};
+  return {kind: c, of: () => null};
+}
+const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c % 28 ? '이' : '가' };
+
+function draw() {
+  paint();
+  // 항목이 많으면 한 화면에 들어오도록 그래프만 조금씩 줄인다
+  const c = $('c'); let z = 1; c.style.zoom = 1;
+  while (innerWidth > innerHeight && z > .5 && document.documentElement.scrollHeight > innerHeight + 1) c.style.zoom = z -= .04;
+}
+function paint() {
+  const [k, title] = S[i], o = sum(view, k), t = tot(o), r = ref(k), c = $('c'), lead = $('lead');
+  $('h').textContent = title; c.replaceChildren(); c.className = ''; lead.replaceChildren(); $('foot').textContent = '';
+  $('pg').textContent = `${i + 1} / ${S.length}`; $('prev').disabled = !i; $('next').disabled = i === S.length - 1;
+  tabs();
+  if (!t) { c.append(el('p', 'none', tot(sum(view, 'hurt')) ? '다쳤거나 다칠 뻔한 적이 있다고 답한 분이 아직 없습니다' : '아직 들어온 답이 없습니다. 8번 화면의 QR 코드로 답하면 바로 나타납니다.')); return }
+  if (k === 'hurt') {
+    lead.append(el('b', '', t + '명'), '이 답했습니다');
+    const b = el('div', 'three');
+    for (const [x, n] of [['yes', '있다'], ['near', '다칠 뻔했다'], ['no', '없다']]) { const d = el('div'), s = el('strong', '', o[x] || 0); s.append(el('small', '', '명')); d.append(s, el('span', '', n)); if (r.kind === 'prev' && r.label) d.append(el('em', '', `${r.label}에는 ${Math.round(r.of(x))}% → ${name(view)} ${Math.round(pct(o[x] || 0, t))}%`)); else d.append(el('em', '', Math.round(pct(o[x] || 0, t)) + '%')); b.append(d) }
+    const pr = sum(view, 'program'); c.append(b, el('p', 'who', Object.entries(pr).sort((x, y) => y[1] - x[1]).map(([x, n]) => `${Q.program.opt[x]} ${n}명`).join(',  '))); return;
+  }
+  const max = Math.max(...Object.values(o)), tops = Object.keys(Q[k].opt).filter(x => o[x] === max), nm = tops.map(x => Q[k].opt[x]);
+  if (tops.length < 3) { const w = nm.join(', '); lead.append(el('b', '', w), josa(w) + ` 가장 많습니다 (${t}명 중 ${tops.length > 1 ? '각각 ' : ''}${max}명)`) } else lead.append(`${t}명이 답했습니다`);
+  let keys = Object.keys(Q[k].opt).filter(x => o[x] || r.of(x));
+  if (k === 'hard' || k === 'how') keys.sort((x, y) => (o[y] || 0) - (o[x] || 0) || (x === 'etc') - (y === 'etc'));
+  if (k !== 'hard' && k !== 'how') keys = Object.keys(Q[k].opt).filter(x => o[x] || r.of(x) || x !== 'etc');
+  const top = Math.max(...keys.map(x => Math.max(pct(o[x] || 0, t), r.of(x) || 0)));
+  c.className = keys.length > 4 ? 'many' : '';
+  for (const x of keys) {
+    const p = pct(o[x] || 0, t), row = el('div', 'row' + (tops.includes(x) ? ' top' : '')), w = el('div'), line = (cls, v, label) => { const d = el('div', cls), f = el('i'); f.style.width = v / top * 74 + '%'; d.append(f, label); return d };
+    w.append(line('b', p, el('b', '', `${o[x] || 0}명 (${Math.round(p)}%)`)));
+    const v = r.of(x); if (v != null) w.append(line('b ref', v, `${r.label} ${Math.round(v)}%`));
+    row.append(el('span', '', Q[k].opt[x]), w); c.append(row);
+  }
+  const out = pct((o.before || 0) + (o.break || 0), t);
+  if (k === 'whn' && r.kind === 'nat') { lead.append(el('br')); lead.append('수업 시작 전과 쉬는 시간·이동 중을 더하면 우리는 ', el('b', '', Math.round(out) + '%'), ', 전국은 ', el('b', '', '46%'), '입니다') }
+  $('foot').textContent = '다쳤거나 다칠 뻔한 적이 있는 분의 답' + (r.kind === 'nat' && k !== 'hard' ? '.  전국: 2025년 초등학교 안전사고(학교안전공제중앙회)' : '');
+}
+function tabs() {
+  const vs = D.now ? [...nos(), ...(nos().length > 1 ? ['all'] : [])] : [0];
+  $('pick').replaceChildren(...vs.map(v => { const b = el('button', '', name(v)); b.setAttribute('aria-pressed', v === view); b.onclick = () => { view = v; cmp = null; draw() }; return b }));
+  const p = before(), k = S[i][0], now = ref(k).kind, list = [];
+  if (p && (NAT[k] || k === 'whn')) list.push(['nat', '전국과 비교']); if (p) list.push(['prev', name(p) + '와 비교']);
+  $('cmp').replaceChildren(...list.map(([v, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', v === now); b.onclick = () => { cmp = v; draw() }; return b }));
+}
+async function load() {
+  try {
+    const d = await API('safety_survey_results'), s = JSON.stringify(d), n = D && D.now; D = d;
+    if (view === null || n !== d.now) first();
+    if (s !== last || bad) { last = s; bad = false; draw() }
+  } catch { bad = true; if (D) $('foot').textContent = '인터넷 연결이 끊겼습니다. 마지막으로 받은 결과입니다.'; else $('c').replaceChildren(el('p', 'none', '결과를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')) }
+  setTimeout(load, document.hidden ? 15000 : 4000);
+}
+addEventListener('resize', () => D && draw());
+const go = n => { if (D && S[i + n]) { i += n; draw() } };
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return; if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1) } if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1) } });
+load();
+}
+</script>
+</body>
+</html>
